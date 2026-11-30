@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { meetsMinimum } from "./pricing";
+import { meetsMinimum, bulkDiscountPercent } from "./pricing";
 
 describe("meetsMinimum", () => {
   it("rejects a quantity below the minimum", () => {
@@ -11,5 +11,19 @@ describe("meetsMinimum", () => {
 
   it("accepts a quantity above the minimum", () => {
     expect(meetsMinimum(6, 5)).toBe(true);
+  });
+});
+
+describe("bulkDiscountPercent", () => {
+  it("gives no discount for 1 unit", () => {
+    expect(bulkDiscountPercent(1)).toBe(0);
+  });
+  it.each([
+    [9, 0], 
+    [10, 5],
+    [49, 5], 
+    [50, 10], 
+  ])("%i units gets %i percent off", (quantity, expected) => {
+    expect(bulkDiscountPercent(quantity)).toBe(expected);
   });
 });
