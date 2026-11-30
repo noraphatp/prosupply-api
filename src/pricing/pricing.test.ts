@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { meetsMinimum, bulkDiscountPercent } from "./pricing";
+import { tierStrategies } from "./tiers";
 
 describe("meetsMinimum", () => {
   it("rejects a quantity below the minimum", () => {
@@ -19,11 +20,28 @@ describe("bulkDiscountPercent", () => {
     expect(bulkDiscountPercent(1)).toBe(0);
   });
   it.each([
-    [9, 0], 
+    [9, 0],
     [10, 5],
-    [49, 5], 
-    [50, 10], 
+    [49, 5],
+    [50, 10],
   ])("%i units gets %i percent off", (quantity, expected) => {
     expect(bulkDiscountPercent(quantity)).toBe(expected);
+  });
+});
+
+describe("tierStrategies", () => {
+  it("bronze pays full price", () => {
+    expect(tierStrategies.bronze(100)).toBe(100);
+  });
+
+  it("silver gets 3% off", () => {
+    expect(tierStrategies.silver(100)).toBe(97);
+  });
+
+  it("gold gets 5% off", () => {
+    expect(tierStrategies.gold(100)).toBe(95);
+  });
+    it("rounds to a whole cent", () => {
+    expect(tierStrategies.silver(8950)).toBe(8682);
   });
 });
