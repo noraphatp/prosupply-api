@@ -7,3 +7,8 @@ export type Product = {
   minOrderQty: number;
   stock: number;
 };
+
+export type ProductRepository = {
+  findAll(): Promise<Product[]>;
+  findById(id: number): Promise<Product | null>;
+};
