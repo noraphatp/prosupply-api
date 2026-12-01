@@ -13,6 +13,6 @@ export function lineTotal(
 
   const subtotal = unitPriceCents * quantity;
   const discountPercent = bulkDiscountPercent(quantity);
-  const discountedSubtotal = subtotal * (1 - discountPercent / 100);
+  const discountedSubtotal = Math.round(subtotal * (1 - discountPercent / 100));
   return tierStrategies[tier](discountedSubtotal);
 }
