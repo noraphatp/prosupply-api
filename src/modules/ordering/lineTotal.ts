@@ -1,5 +1,6 @@
 import { bulkDiscountPercent, meetsMinimum } from "./pricing";
 import { tierStrategies, type Tier } from "./tiers";
+import { InvalidOrderError } from "./errors";
 
 export function lineTotal(
   unitPriceCents: number,
@@ -8,7 +9,7 @@ export function lineTotal(
   tier: Tier,
 ): number {
   if (!meetsMinimum(quantity, minOrderQty)) {
-    throw new Error(`Minimum order is ${minOrderQty}`);
+    throw new InvalidOrderError(`Minimum order is ${minOrderQty}`);
   }
 
   const subtotal = unitPriceCents * quantity;
