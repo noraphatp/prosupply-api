@@ -23,3 +23,5 @@ export function createProductService(productRepository: ProductRepository) {
     },
   };
 }
+
+export type ProductService = ReturnType<typeof createProductService>;
