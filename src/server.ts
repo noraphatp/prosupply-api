@@ -3,6 +3,7 @@ import { pool } from "./db";
 import { createProductRepository } from "./modules/catalogue/productRepository";
 import { createProductRoutes } from "./modules/catalogue/productRoutes";
 import { createProductService } from "./modules/catalogue/productService";
+import { createOrderRoutes } from "./modules/ordering/orderRoutes";
 
 const app = express();
 app.use(express.json());
@@ -19,6 +20,8 @@ app.get("/hello/:name", (req, res) => {
 });
 
 app.use("/products", createProductRoutes(productService));
+
+app.use("/orders", createOrderRoutes(pool));
 
 const PORT = 4000;
 app.listen(PORT, () => {
