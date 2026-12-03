@@ -13,7 +13,7 @@ export function createApp(pool: Pool) {
   const productService = createProductService(productRepository);
 
   app.get("/health", (req, res) => {
-    res.json({ status: "ok" });
+    res.json({ status: "ok", version: 2 });
   });
 
   app.get("/hello/:name", (req, res) => {
