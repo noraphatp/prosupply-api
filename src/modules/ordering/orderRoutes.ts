@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { Pool } from "pg";
 import { InvalidOrderError, OutOfStockError } from "./errors";
 import { placeOrder, type OrderItemInput } from "./placeOrder";
+import type { OrderEvents } from "./orderEvents";
 
 function isPositiveInt(value: unknown): value is number {
   return (
@@ -11,7 +12,7 @@ function isPositiveInt(value: unknown): value is number {
   );
 }
 
-export function createOrderRoutes(pool: Pool) {
+export function createOrderRoutes(pool: Pool, orderEvents: OrderEvents) {
   const router = Router();
 
   router.post("/", async (req, res) => {
@@ -48,6 +49,11 @@ export function createOrderRoutes(pool: Pool) {
 
     try {
       const order = await placeOrder(pool, customerId, items);
+
+      orderEvents.orderCreated(order, customerId).catch((error) => {
+        console.error("Could not publish order.created:", error);
+      });
+
       res.status(201).json(order);
     } catch (error) {
       if (error instanceof InvalidOrderError) {
