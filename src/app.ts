@@ -4,8 +4,9 @@ import { createProductRepository } from "./modules/catalogue/productRepository";
 import { createProductRoutes } from "./modules/catalogue/productRoutes";
 import { createProductService } from "./modules/catalogue/productService";
 import { createOrderRoutes } from "./modules/ordering/orderRoutes";
+import { noOrderEvents, type OrderEvents } from "./modules/ordering/orderEvents";
 
-export function createApp(pool: Pool) {
+export function createApp(pool: Pool, orderEvents: OrderEvents = noOrderEvents) {
   const app = express();
   app.use(express.json());
 
@@ -21,7 +22,7 @@ export function createApp(pool: Pool) {
   });
 
   app.use("/products", createProductRoutes(productService));
-  app.use("/orders", createOrderRoutes(pool));
+  app.use("/orders", createOrderRoutes(pool, orderEvents));
 
   return app;
 }
