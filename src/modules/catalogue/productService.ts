@@ -1,4 +1,9 @@
-import type { Product, ProductRepository } from "./product";
+import type {
+  Product,
+  ProductPage,
+  ProductPageQuery,
+  ProductRepository,
+} from "./product";
 
 export class ProductNotFoundError extends Error {
   constructor(id: number) {
@@ -8,8 +13,16 @@ export class ProductNotFoundError extends Error {
 
 export function createProductService(productRepository: ProductRepository) {
   return {
-    async listProducts(): Promise<Product[]> {
-      return productRepository.findAll();
+    async listProducts(query: ProductPageQuery): Promise<ProductPage> {
+      // Ask for one extra row: if it comes back, there is another page.
+      const rows = await productRepository.findPage({
+        ...query,
+        limit: query.limit + 1,
+      });
+      const hasMore = rows.length > query.limit;
+      const items = hasMore ? rows.slice(0, query.limit) : rows;
+      const nextCursor = hasMore ? items[items.length - 1]!.id : null;
+      return { items, nextCursor };
     },
 
     async getProduct(id: number): Promise<Product> {

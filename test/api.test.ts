@@ -14,11 +14,55 @@ afterAll(async () => {
 });
 
 describe("GET /products", () => {
-  it("lists all 6 products", async () => {
+  it("returns the first page and a cursor to the next one", async () => {
+    const res = await request(app).get("/products?limit=4");
+
+    expect(res.status).toBe(200);
+    expect(res.body.items.map((p: { id: number }) => p.id)).toEqual([
+      1, 2, 3, 4,
+    ]);
+    expect(res.body.nextCursor).toBe(4);
+  });
+
+  it("follows the cursor to the last page", async () => {
+    const res = await request(app).get("/products?limit=4&cursor=4");
+
+    expect(res.status).toBe(200);
+    expect(res.body.items.map((p: { id: number }) => p.id)).toEqual([5, 6]);
+    expect(res.body.nextCursor).toBeNull();
+  });
+
+  it("returns up to 20 products when no limit is given", async () => {
     const res = await request(app).get("/products");
 
     expect(res.status).toBe(200);
-    expect(res.body).toHaveLength(6);
+    expect(res.body.items).toHaveLength(6);
+    expect(res.body.nextCursor).toBeNull();
+  });
+
+  it("filters by category", async () => {
+    const res = await request(app).get("/products?category=dry-goods");
+
+    expect(res.status).toBe(200);
+    expect(res.body.items.map((p: { name: string }) => p.name)).toEqual([
+      "Jasmine Rice 15kg",
+      "Cooking Oil 18L",
+    ]);
+  });
+
+  it.each(["0", "101", "abc", "2.5"])(
+    "returns 400 for limit=%s",
+    async (limit) => {
+      const res = await request(app).get(`/products?limit=${limit}`);
+
+      expect(res.status).toBe(400);
+    },
+  );
+
+  it("returns 400 for a cursor that is not a number", async () => {
+    const res = await request(app).get("/products?cursor=abc");
+
+    expect(res.status).toBe(400);
   });
 
   it("returns one product", async () => {

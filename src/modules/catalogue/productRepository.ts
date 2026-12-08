@@ -1,5 +1,5 @@
-import type { Pool } from 'pg';
-import type { Product } from './product';
+import type { Pool } from "pg";
+import type { Product, ProductPageQuery } from "./product";
 
 type ProductRow = {
   id: number;
@@ -11,7 +11,7 @@ type ProductRow = {
   stock: number;
 };
 
-function toProduct(row: ProductRow) : Product {
+function toProduct(row: ProductRow): Product {
   return {
     id: row.id,
     name: row.name,
@@ -25,15 +25,25 @@ function toProduct(row: ProductRow) : Product {
 
 export function createProductRepository(pool: Pool) {
   return {
-    async findAll(): Promise<Product[]> {
-      const result = await pool.query<ProductRow>('SELECT * FROM products ORDER BY id');
+    async findPage(query: ProductPageQuery): Promise<Product[]> {
+      const result = await pool.query<ProductRow>(
+        `SELECT * FROM products
+         WHERE id > $1
+           AND ($2::text IS NULL OR category_slug = $2)
+         ORDER BY id
+         LIMIT $3`,
+        [query.afterId, query.category ?? null, query.limit],
+      );
       return result.rows.map(toProduct);
     },
 
     async findById(id: number): Promise<Product | null> {
-      const result = await pool.query<ProductRow>('SELECT * FROM products WHERE id = $1', [id]);
+      const result = await pool.query<ProductRow>(
+        "SELECT * FROM products WHERE id = $1",
+        [id],
+      );
       const row = result.rows[0];
       return row ? toProduct(row) : null;
     },
-  }
+  };
 }
