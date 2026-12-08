@@ -6,7 +6,13 @@ export type OrderEvents = {
 };
 
 export function createQueueOrderEvents(redisUrl: string): OrderEvents {
-  const queue = new Queue("notifications", { connection: { url: redisUrl } });
+  const queue = new Queue("notifications", {
+    connection: { url: redisUrl },
+    defaultJobOptions: {
+      attempts: 3,
+      backoff: { type: "exponential", delay: 1000 },
+    },
+  });
   queue.on("error", (error) => {
     console.error("Redis queue error:", error.message);
   });
