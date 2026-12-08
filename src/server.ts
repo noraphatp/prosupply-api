@@ -4,6 +4,7 @@ import {
   createQueueOrderEvents,
   noOrderEvents,
 } from "./modules/ordering/orderEvents";
+import { createRedisCache, noCache } from "./cache";
 
 const redisUrl = process.env.REDIS_URL;
 const orderEvents = redisUrl ? createQueueOrderEvents(redisUrl) : noOrderEvents;
@@ -11,7 +12,9 @@ if (!redisUrl) {
   console.log("REDIS_URL not set: order notifications are switched off");
 }
 
-const app = createApp(pool, orderEvents);
+const cache = redisUrl ? createRedisCache(redisUrl) : noCache;
+
+const app = createApp(pool, orderEvents, cache);
 
 const PORT = Number(process.env.PORT ?? 4000);
 app.listen(PORT, () => {

@@ -8,7 +8,18 @@ export type Product = {
   stock: number;
 };
 
+export type ProductPageQuery = {
+  limit: number;
+  afterId: number;
+  category?: string;
+};
+
+export type ProductPage = {
+  items: Product[];
+  nextCursor: number | null;
+};
+
 export type ProductRepository = {
-  findAll(): Promise<Product[]>;
+  findPage(query: ProductPageQuery): Promise<Product[]>;
   findById(id: number): Promise<Product | null>;
 };
