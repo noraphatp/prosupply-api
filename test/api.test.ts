@@ -32,7 +32,7 @@ describe("GET /products", () => {
     expect(res.body.nextCursor).toBeNull();
   });
 
-  it("returns up to 20 products when no limit is given", async () => {
+  it("returns up to 10 products when no limit is given", async () => {
     const res = await request(app).get("/products");
 
     expect(res.status).toBe(200);

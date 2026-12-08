@@ -50,6 +50,49 @@ describe("productService", () => {
     expect(page.nextCursor).toBeNull();
   });
 
+  it("serves a repeated request from the cache", async () => {
+    const stored = new Map<string, string>();
+    const fakeCache = {
+      async get(key: string) {
+        return stored.get(key) ?? null;
+      },
+      async set(key: string, value: string) {
+        stored.set(key, value);
+      },
+    };
+    let databaseCalls = 0;
+    const countingRepository = {
+      ...fakeRepository,
+      async findPage(query: ProductPageQuery) {
+        databaseCalls++;
+        return fakeRepository.findPage(query);
+      },
+    };
+    const cachedService = createProductService(countingRepository, fakeCache);
+
+    const first = await cachedService.listProducts({ limit: 2, afterId: 0 });
+    const second = await cachedService.listProducts({ limit: 2, afterId: 0 });
+
+    expect(second).toEqual(first);
+    expect(databaseCalls).toBe(1);
+  });
+
+  it("still works when the cache is down", async () => {
+    const brokenCache = {
+      async get(): Promise<string | null> {
+        throw new Error("Redis is down");
+      },
+      async set() {
+        throw new Error("Redis is down");
+      },
+    };
+    const service = createProductService(fakeRepository, brokenCache);
+
+    const page = await service.listProducts({ limit: 2, afterId: 0 });
+
+    expect(page.items).toEqual([rice, oil]);
+  });
+
   it("gets one product", async () => {
     expect(await service.getProduct(2)).toEqual(rice);
   });
